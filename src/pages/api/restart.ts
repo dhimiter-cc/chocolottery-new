@@ -24,6 +24,7 @@ export const POST: APIRoute = async ({ request }) => {
     game.state = 'lobby';
     game.straws = null;
     game.winner_token = null;
+    game.winner_tokens = [];
     game.prize_snack = null;
     game.door = null;
     game.trick_pick = null;

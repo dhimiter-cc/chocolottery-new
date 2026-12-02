@@ -38,7 +38,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (!Number.isFinite(raw)) return json({ error: 'Bad step' }, 400);
   const step = Math.max(0, Math.min(UNWRAP_STEPS, Math.floor(raw)));
 
-  let winRecord: LeaderboardWin | null = null;
+  let winRecord = null as LeaderboardWin[] | null;
 
   const outcome = await withGame<UnwrapResult>(code, (game) => {
     if (game.state !== 'unwrapping') {
@@ -67,7 +67,7 @@ export const POST: APIRoute = async ({ request }) => {
     return { game, result: { ok: true, step } };
   });
 
-  if (winRecord) await appendLeaderboard(winRecord);
+  if (winRecord) await appendLeaderboard(...winRecord);
 
   if (outcome === null) return json({ error: 'Game not found' }, 404);
   if ('error' in outcome) return json({ error: outcome.error }, outcome.code);

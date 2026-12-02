@@ -2744,6 +2744,8 @@ input[type=text]::placeholder, input[type=number]::placeholder { color: var(--te
 .style-toggle button[aria-pressed="true"] { background: var(--cb-plum); color: var(--cb-gold); }
 .host-plays { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .host-plays input { accent-color: var(--cb-plum); }
+/* Why "Two winners" won't take effect yet (too few in the draw). */
+.style-note { flex-basis: 100%; color: var(--text-mute); }
 /* Join form: the opt-in to watch instead of play. */
 .join-spectate {
   display: flex;
@@ -3674,8 +3676,25 @@ input[type=text]::placeholder, input[type=number]::placeholder { color: var(--te
   text-decoration: none;
 }
 .lobby-advent:hover { border-color: var(--border-hover); }
+/* Under the pill: what this round does with the day's doors. On the host's
+   screen it is the nudge to tick Two winners, so it reads in full text colour. */
+.lobby-advent-note {
+  margin: 6px 0 0;
+  font: 500 0.75rem var(--font-sans);
+  color: var(--text-mute);
+}
+.lobby-advent-note.hint { color: var(--text); }
 
-/* Reveal: a little door that swings open on the prize behind it. */
+/* Reveal: a little door that swings open on the prize behind it. Two winners
+   open two, side by side, stacking when the column is narrow. */
+.advent-doors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.advent-doors .advent-door { margin: 0; }
 .advent-door {
   display: flex;
   align-items: center;

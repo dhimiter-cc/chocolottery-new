@@ -32,6 +32,14 @@ export const DEFAULT_THEME: Theme = {
     'unwrap.allOpen': 'Everyone is open. Here it comes…',
     'unwrap.allHaveBar': 'Everyone has a bar. One of them has the golden ticket.',
 
+    'reveal.beatTicketTwo': 'The golden tickets were in…',
+    'reveal.headlineTwo': '🎟️ The golden tickets were in',
+    'reveal.hostMsgTwo': 'Two winners, two prizes. Time to hand them over.',
+    'reveal.guestMsgTwo': "Two chances, still not you. Pretend you're happy for them.",
+    'reveal.strawHeadlineTwo': '🍫 The longest straws belong to',
+    'reveal.strawGuestMsgTwo': "Two chances, still not you. Pretend you're happy for them.",
+    'unwrap.allHaveBarTwo': 'Everyone has a bar. Two of them have a golden ticket.',
+
     'snacks.title': 'Snack votes',
     'snacks.cupboardBtn': '🍫 Cupboard',
     'snacks.itemIcon': '',

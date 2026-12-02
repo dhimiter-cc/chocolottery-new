@@ -146,11 +146,11 @@
       return p?.is_me ? 'Only your bar is left…' : `Only ${p?.name ?? 'one'}'s bar is left…`;
     }
     if (left === 2) return 'Down to two bars…';
-    if (lead === 0 && openCount === 0) return copy['unwrap.allHaveBar'];
+    if (lead === 0 && openCount === 0) return copy[game.golden_count > 1 ? 'unwrap.allHaveBarTwo' : 'unwrap.allHaveBar'];
     // I'm done and waiting: the board is my waiting room now, so it carries the
     // suspense lines (the count beside it already says how many are left).
     if (mineOpen) return suspenseLine;
-    return `${left} bars still wrapped. The ticket stays sealed until the last one opens.`;
+    return `${left} bars still wrapped. ${game.golden_count > 1 ? 'The tickets stay' : 'The ticket stays'} sealed until the last one opens.`;
   });
 
   let othersWrapped = $derived(wrapped.filter(b => !b.p?.is_me).length);

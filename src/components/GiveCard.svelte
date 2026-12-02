@@ -37,9 +37,9 @@
 <div class="give-card" class:compact>
   <div class="give-label">From the cupboard</div>
   {#if game.prize_given_id}
-    <div class="give-status given">✓ {game.prize_given_name} was handed to the winner.</div>
+    <div class="give-status given">✓ {game.prize_given_name} was handed to {game.winner_tokens.length > 1 ? 'the winners' : 'the winner'}.</div>
   {:else}
-    <div class="give-status">Host: which cupboard snack did the winner get?</div>
+    <div class="give-status">Host: which cupboard snack did {game.winner_tokens.length > 1 ? 'the winners' : 'the winner'} get?</div>
   {/if}
   {#if isHost}
     <div class="give-controls">

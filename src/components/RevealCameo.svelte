@@ -32,6 +32,7 @@
     cameo,
     active,
     winnerName,
+    two = false,
     iWon = false,
     onFireDrop,
   }: {
@@ -39,6 +40,8 @@
     /** False until the winner's name lands; the cameo plays once, the first time it turns true. */
     active: boolean;
     winnerName: string;
+    /** Two winners: `winnerName` is "Ann & Cat", said with the theme's `lineTwo`. */
+    two?: boolean;
     iWon?: boolean;
     /** Drop a little confetti at a point (fractions of the window). */
     onFireDrop?: (x: number, y: number) => void;
@@ -96,7 +99,7 @@
     return () => { timers.forEach(clearTimeout); if (drops) clearInterval(drops); };
   });
 
-  let line = $derived((iWon && cameo.lineForWinner ? cameo.lineForWinner : cameo.line).replace('{name}', winnerName));
+  let line = $derived((iWon && cameo.lineForWinner ? cameo.lineForWinner : two && cameo.lineTwo ? cameo.lineTwo : cameo.line).replace('{name}', winnerName));
 </script>
 
 <!-- Always there while the cameo is mounted, so the reveal can make room for the
