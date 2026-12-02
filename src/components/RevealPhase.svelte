@@ -57,25 +57,27 @@
   });
 
   function isWinnerIndex(i: number) {
-    if (!game.winner_token) return false;
-    const winner = game.players.find(p => p.token === game.winner_token);
-    return winner?.straw_index === i;
+    return winners.some(p => p.straw_index === i);
   }
 
   function getStrawPlayer(i: number) {
     return game.players.find(p => p.straw_index === i) ?? null;
   }
 
-  let iWon = $derived(game.winner_token !== null && game.my_token === game.winner_token);
-  let winnerPlayer = $derived(game.players.find(p => p.token === game.winner_token) ?? null);
+  // One winner, or two when the host dealt two longest straws.
+  // In the server's order (lowest straw first), which is also the advent doors' order.
+  let winners = $derived(game.winner_tokens.flatMap(t => game.players.find(p => p.token === t) ?? []));
+  let two = $derived(winners.length > 1);
+  let iWon = $derived(winners.some(p => p.is_me));
+  let winnerPlayer = $derived(winners.length ? { name: winners.map(p => p.name).join(' & ') } : null);
 
   let winnerMessage = $derived.by(() => {
     if (!winnerPlayer) return '';
     if (iWon) return copy['reveal.strawWinnerMsg'];
     const me = game.players.find(p => p.is_me);
     return me
-      ? copy['reveal.strawGuestMsg']
-      : `${winnerPlayer.name} drew the longest straw.`;
+      ? copy[two ? 'reveal.strawGuestMsgTwo' : 'reveal.strawGuestMsg']
+      : `${winnerPlayer.name} drew the longest straw${two ? 's' : ''}.`;
   });
 
   // Run reveal sequence once
@@ -162,13 +164,13 @@
 
 <!-- The theme's guest at the reveal (Santa, at Winter) -->
 {#if theme.cameo && winnerPlayer && revealed}
-  <RevealCameo cameo={theme.cameo} active={showWinner} winnerName={winnerPlayer.name} {iWon} {onFireDrop} />
+  <RevealCameo cameo={theme.cameo} active={showWinner} winnerName={winnerPlayer.name} {two} {iWon} {onFireDrop} />
 {/if}
 
 <!-- Winner overlay -->
 {#if showWinner && winnerPlayer}
   <div class="stage-overlay" style="pointer-events:none;">
-    <div class="overlay-headline">{copy['reveal.strawHeadline']}</div>
+    <div class="overlay-headline">{copy[two ? 'reveal.strawHeadlineTwo' : 'reveal.strawHeadline']}</div>
     <div class="winner-name">{winnerPlayer.name}</div>
     <div class="overlay-sub">{winnerMessage}</div>
   </div>

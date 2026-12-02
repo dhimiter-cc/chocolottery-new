@@ -172,7 +172,7 @@
     const a = view.advent;
     if (!a.live) return `Not live: the calendar runs while ${adventEvent?.label ?? 'its theme'} is on (1 to 24 December ${a.year}).`;
     if (a.today < a.schedule[0].opensOn) return `Live, but the first door opens on ${dayLabel(a.schedule[0].opensOn)}.`;
-    if (a.waiting.length) return `Live. ${a.opened.length} of 24 open; the next win opens door ${a.waiting[0]}${a.waiting.length > 1 ? ` (${a.waiting.length} waiting today)` : ''}.`;
+    if (a.waiting.length) return `Live. ${a.opened.length} of 24 open; the next win opens door ${a.waiting[0]}${a.waiting.length > 1 ? ` (${a.waiting.length} waiting today: a round with two winners opens doors ${a.waiting[0]} and ${a.waiting[1]})` : ''}.`;
     return `Live. ${a.opened.length} of 24 open; no door is waiting today.`;
   });
 </script>

@@ -25,6 +25,17 @@ export interface Copy {
   'unwrap.allOpen': string;
   'unwrap.allHaveBar': string;
 
+  /** Two-winner rounds (host's "Two winners"): the lines above that assume a
+   *  single golden straw or ticket, said for two. Names come joined, "Ann & Cat". */
+  'reveal.beatTicketTwo': string;
+  /** Printed above the bar numbers: "<headline> bars Nº 01 & 03". */
+  'reveal.headlineTwo': string;
+  'reveal.hostMsgTwo': string;
+  'reveal.guestMsgTwo': string;
+  'reveal.strawHeadlineTwo': string;
+  'reveal.strawGuestMsgTwo': string;
+  'unwrap.allHaveBarTwo': string;
+
   'snacks.title': string;
   'snacks.cupboardBtn': string;
   /** A small glyph before each snack suggestion and quick-pick chip. Empty = none. */
@@ -105,7 +116,9 @@ export interface RevealCameo {
   flyer?: { src: string; label: string };
   /** The speech bubble. `{name}` is the winner. */
   line: string;
-  /** On the winner's own screen. */
+  /** The same with two winners, `{name}` being "Ann & Cat". Falls back to `line`. */
+  lineTwo?: string;
+  /** On the winner's own screen (either winner's, with two). */
   lineForWinner?: string;
 }
 
@@ -117,12 +130,28 @@ export interface AdventCopy {
   title: string;
   /** Under the title on its page. */
   intro: string;
-  /** Lobby: the door this round will open. */
+  /** Lobby: the door this round will open, when it is the only one waiting. */
   lobbyNext: string;
-  /** Lobby, when more than one door is waiting today. */
-  lobbyWaiting: string;
+  /** How the lobby names a door: `{day}` its weekday, `{door}` its number. Naming
+   *  the day is what explains a Friday's or Monday's second door. */
+  doorOfDay: string;
+  /** Lobby, when exactly two doors are waiting (a Friday or a Monday): `{first}`
+   *  and `{second}` are doorOfDay. */
+  lobbyTwoDoors: string;
+  /** Lobby, when more than two are waiting (a missed day): `{n}` the count. */
+  lobbyManyDoors: string;
+  /** The sentence under the doors (sentence case, its own line): a two-winner round. */
+  lobbyTwoOn: string;
+  /** Under the doors, an ordinary round: `{door}` now, `{next}` the round after. */
+  lobbyTwoOff: string;
+  /** Under the doors, on the host's screen in an ordinary round: how to open both. */
+  lobbyTwoHint: string;
+  /** Under the single door, a two-winner round: who gets it. */
+  lobbyOneForTwo: string;
   /** Reveal: above the prize behind the door. */
   revealLead: string;
+  /** Reveal, when the round opened two doors: `{name}` who opened `{door}`. */
+  revealLeadBy: string;
   /** A door whose prize has not been named yet. */
   surprise: string;
   /** Before the first door, while the teaser runs (/admin): the lobby line.

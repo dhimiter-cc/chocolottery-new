@@ -173,7 +173,12 @@
 
   // Is the host in the draw? Off by default: the host runs the screen.
   async function handleHostPlays(next: boolean) {
-    const { ok, data } = await post('/api/style', { code, host_plays: next });
+    await postRoundSetting({ host_plays: next });
+  }
+
+  // Two golden straws/bars this round, so two people win.
+  async function postRoundSetting(change: Record<string, boolean>) {
+    const { ok, data } = await post('/api/style', { code, ...change });
     if (!ok) showToast(data?.error ?? 'Could not switch');
     conn.refresh();
   }
@@ -336,11 +341,12 @@
       const wrapped = gameState.players.filter(p => p.unwrap < UNWRAP_STEPS).length;
       phaseDetailText = `${wrapped} bar${wrapped === 1 ? '' : 's'} still wrapped.`;
     } else if (phase === 'reveal' || phase === 'done') {
-      const winner = gameState.players.find(p => p.token === gameState!.winner_token);
+      const names = winnerName;
+      const two = gameState.winner_tokens.length > 1;
       phaseDetailText = drumroll
         ? '🥁 Everyone is open…'
-        : winner
-          ? (bars ? `🎟️ ${winner.name} found the golden ticket.` : `🍫 ${winner.name} wins.`)
+        : names
+          ? (bars ? `🎟️ ${names} found ${two ? 'the golden tickets' : 'the golden ticket'}.` : `🍫 ${names} ${two ? 'win' : 'wins'}.`)
           : 'Round over.';
     }
   });
@@ -374,7 +380,7 @@
   let ticketOpen = $state(false);
 
   let winnerName = $derived(
-    gameState?.players.find(p => p.token === gameState?.winner_token)?.name ?? ''
+    gameState?.winner_tokens.flatMap(t => gameState?.players.find(p => p.token === t)?.name ?? []).join(' & ') ?? ''
   );
 
   // On the day itself the ticket lands on the winner — but only once
@@ -570,9 +576,22 @@
                   />
                   I'm playing too
                 </label>
+                <label class="host-plays">
+                  <input
+                    type="checkbox"
+                    checked={gameState.two_winners}
+                    onchange={(e) => postRoundSetting({ two_winners: e.currentTarget.checked })}
+                  />
+                  Two winners
+                </label>
+                {#if gameState.two_winners && gameState.golden_count < 2}
+                  <span class="style-note">Needs three players in the draw. With two, one wins.</span>
+                {/if}
               </div>
             {:else if bars}
-              <p class="style-row">This round: 🍫 chocolate bars. One has a golden ticket inside.</p>
+              <p class="style-row">This round: 🍫 chocolate bars. {gameState.golden_count > 1 ? 'Two have a golden ticket' : 'One has a golden ticket'} inside.</p>
+            {:else if gameState.golden_count > 1}
+              <p class="style-row">This round: two longest straws, two winners.</p>
             {/if}
           {:else if phase === 'picking'}
             <div class="cup-stage" class:bar-stage={bars} data-phase="picking" class:countdown={countdownActive}>

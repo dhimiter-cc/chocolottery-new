@@ -59,6 +59,14 @@ export const HALLOWEEN: EventTheme = {
     'unwrap.allOpen': 'Every bar is open. It rises…',
     'unwrap.allHaveBar': 'Everyone has a bar. One of them is haunted by the golden ticket.',
 
+    'reveal.beatTicketTwo': 'Trick or treat? Times two.',
+    'reveal.headlineTwo': '🎃 The spirits chose two',
+    'reveal.hostMsgTwo': 'Two cursed with gold. Time to hand over the loot, twice.',
+    'reveal.guestMsgTwo': 'The spirits took two and passed you by. Smile for them. The curse can hear you.',
+    'reveal.strawHeadlineTwo': '🎃 The curse fell on',
+    'reveal.strawGuestMsgTwo': 'The curse took two and passed you by. Smile for them.',
+    'unwrap.allHaveBarTwo': 'Everyone has a bar. Two of them are haunted by a golden ticket.',
+
     'snacks.title': 'Treat votes',
     'snacks.cupboardBtn': '🎃 Cauldron',
     'snacks.itemIcon': '🎃',

@@ -16,7 +16,7 @@
 
   let {
     street,
-    door,
+    doors,
     from,
     lead,
     title,
@@ -29,7 +29,9 @@
     onFireAt,
   }: {
     street: Street;
-    door: number;
+    /** The houses to light, in the order the winners opened them. The first is
+     *  the card's (two winners: two houses, two names). */
+    doors: number[];
     /** Where the card was when it started to grow. */
     from: Box;
     /** The card's own words, for the copy of it that grows and fades. */
@@ -69,11 +71,16 @@
   const inset = (b: Box, r: number) =>
     `inset(${b.top}px ${innerWidth - b.left - b.width}px ${innerHeight - b.top - b.height}px ${b.left}px round ${r}px)`;
 
-  /** Scroll the winner's house to the middle of the screen, unless it is already in view. */
+  const houseEl = (d: number) => scroller.querySelector<HTMLElement>(`[data-door="${d}"]`);
+
+  /** Scroll the winners' houses to the middle of the screen, unless already in view.
+   *  Two houses: centre the pair when it fits on screen, otherwise the first. */
   function toHouse(): Promise<void> {
-    const house = scroller.querySelector<HTMLElement>(`[data-door="${door}"]`);
-    if (!house) return Promise.resolve();
-    const r = house.getBoundingClientRect();
+    const rects = doors.flatMap((d) => houseEl(d)?.getBoundingClientRect() ?? []);
+    if (!rects.length) return Promise.resolve();
+    const first = Math.min(...rects.map((x) => x.top));
+    const last = Math.max(...rects.map((x) => x.bottom));
+    const r = last - first <= innerHeight - 200 ? { top: first, bottom: last, height: last - first } : rects[0];
     if (r.top >= 80 && r.bottom <= innerHeight - 120) return Promise.resolve();
     const top = scroller.scrollTop + r.top + r.height / 2 - innerHeight / 2;
     if (reducedMotion) {
@@ -118,8 +125,13 @@
       if (cancelled) return;
       lit = true;
       onHush?.(0);
-      const house = scroller.querySelector<HTMLElement>(`[data-door="${door}"] .hwrap`)?.getBoundingClientRect();
-      if (house && !reducedMotion && !soon) setTimeout(() => !closing && onFireAt?.(house.left + house.width / 2, house.top + house.height * 0.25), 450);
+      // Fireworks over each lit house, one after the other.
+      if (!reducedMotion && !soon) {
+        doors.forEach((d, i) => {
+          const house = houseEl(d)?.querySelector('.hwrap')?.getBoundingClientRect();
+          if (house) setTimeout(() => !closing && onFireAt?.(house.left + house.width / 2, house.top + house.height * 0.25), 450 + i * 700);
+        });
+      }
     })();
 
     return () => {
@@ -151,11 +163,11 @@
   use:portal
   bind:this={root}
   style:clip-path={reducedMotion ? null : inset(from, 14)}
-  role="dialog" aria-modal="true" aria-label={`${street.title}: door ${door}`}>
+  role="dialog" aria-modal="true" aria-label={`${street.title}: door${doors.length > 1 ? 's' : ''} ${doors.join(' and ')}`}>
   <div class="am-scroll" bind:this={scroller}>
     <div class="am-page" bind:this={page}>
       <button type="button" class="am-back" bind:this={back} onclick={close}>← Back to the round</button>
-      <AdventStreet {street} highlight={door} {lit} {soon} {pill} />
+      <AdventStreet {street} highlight={doors} {lit} {soon} {pill} />
     </div>
   </div>
   <svg class="am-canal" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d={CANAL_PATH} /></svg>
@@ -170,8 +182,8 @@
       style="top:{from.top}px;left:{from.left}px;width:{from.width}px;height:{from.height}px"
     >
       <span class="ad-frame">
-        <span class="ad-prize">{#if icon}<img src={`/api/advent/${door}`} alt="" width="34" height="34" />{:else}🎁{/if}</span>
-        <span class="ad-panel">{door}</span>
+        <span class="ad-prize">{#if icon}<img src={`/api/advent/${doors[0]}`} alt="" width="34" height="34" />{:else}🎁{/if}</span>
+        <span class="ad-panel">{doors[0]}</span>
       </span>
       <span class="ad-text"><b>{lead}</b><span>{title}</span></span>
     </div>

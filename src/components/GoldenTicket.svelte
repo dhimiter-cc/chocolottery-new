@@ -185,7 +185,7 @@
 
       <div class="gt-reveal-body" class:gt-shown={stage === 'lit'}>
         {#if mode === 'payoff' && winnerName}
-          <div class="gt-headline">🎟️ {winnerName} has the Golden Ticket</div>
+          <div class="gt-headline">🎟️ {winnerName} {winnerName.includes(' & ') ? 'have' : 'has'} the Golden Ticket</div>
           <p class="gt-lede gt-rhyme">
             Your diet's off, your luck is in,<br />
             {PRIZE.weightKg} kilos: let's begin.

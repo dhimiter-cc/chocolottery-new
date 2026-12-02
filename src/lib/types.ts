@@ -28,6 +28,8 @@ export interface ChatMessage {
 export interface CupboardItem {
   id: string; name: string; stock: number; created_at: number;
 }
+/** A door a winner opened at the reveal. `name` is absent on older games. */
+export interface AdventOpened { door: number; title: string; name?: string }
 export interface PrizeSnack {
   text: string; author_name: string; votes: number; random: boolean;
 }
@@ -49,9 +51,10 @@ export interface Game {
    *  on restart. `trick_pick` is the trick to do, only when the door is 'trick'. */
   door?: 'trick' | 'treat' | null;
   trick_pick?: PrizeSnack | null;
-  /** Advent calendar: the door this round's winner opened (lib/advent.ts), set at
-   *  the reveal, cleared on restart. */
-  advent?: { door: number; title: string } | null;
+  /** Advent calendar: the doors this round's winners opened (lib/advent.ts), one
+   *  per winner in `winner_tokens` order while doors last. Set at the reveal,
+   *  cleared on restart. Games saved before two winners hold a single object. */
+  advent?: AdventOpened[] | AdventOpened | null;
   prize_given_id: string | null; prize_given_name: string | null;
   chat: ChatMessage[];
   // Timers (absolute Unix-second deadlines). `timer_seconds` is the host's
@@ -67,6 +70,12 @@ export interface Game {
    *  screen on the wall) and can never win. Absent on older games = true,
    *  which is how the game always worked before. */
   host_plays?: boolean;
+  /** Host option: deal two golden straws/bars, so two people win the round.
+   *  Falls back to one when only two are in the draw. Absent = one. */
+  two_winners?: boolean;
+  /** Everyone holding a `100` after the reveal, lowest straw/bar number first.
+   *  `winner_token` is the first. */
+  winner_tokens?: string[];
   /** Sealed draw, set at Start: sha256 of `JSON.stringify(straws) + ':' +
    *  draw_salt`, hex. The commit is public from Start; the salt stays secret
    *  until the reveal, so the draw can't be guessed from the hash but can be
@@ -113,6 +122,7 @@ export interface PublicChatMessage {
 export interface GameStateResponse {
   code: string; state: GameState; players: PublicPlayer[];
   straws: (number | null)[] | null; winner_token: string | null;
+  winner_tokens: string[]; two_winners: boolean;
   creator_token: string | null; is_host: boolean; my_token: string | null;
   my_straw: number | null; suggestions: PublicSuggestion[];
   prize_snack: PrizeSnack | null; cupboard: PublicCupboardItem[];
@@ -141,12 +151,18 @@ export interface GameStateResponse {
    *  reveal, when the straws are public too. */
   draw_commit: string | null;
   draw_salt: string | null;
-  /** Advent: the door the winner opened, once the reveal is out. `icon` says
-   *  whether /api/advent/<door> has a picture. */
-  advent: { door: number; title: string; icon: boolean } | null;
-  /** Advent, before the reveal: the door this round will open, and how many are
-   *  waiting today (more than one on a Friday or Monday, or after a missed day). */
-  advent_next: { door: number; waiting: number } | null;
+  /** Advent: the doors the winners opened, once the reveal is out (empty when
+   *  none). `name` is who opened it; `icon` says whether /api/advent/<door> has
+   *  a picture. */
+  advent: { door: number; title: string; name: string; icon: boolean }[];
+  /** Advent, before the reveal: the next doors in the order wins open them (at
+   *  most two, each with the weekday it belongs to, so the lobby can say
+   *  "Friday's door 4 and Saturday's door 5"), and how many are waiting today
+   *  (two on a Friday or Monday, more after a missed day). */
+  advent_next: { doors: { door: number; day: string }[]; waiting: number } | null;
+  /** How many golden straws/bars this round has (1, or 2 with two winners). In
+   *  the lobby, what Start would deal. Says nothing about where they are. */
+  golden_count: number;
   /** Advent, before its first door: the teaser (lib/advent.ts adventTeaser), in
    *  every phase while it runs. */
   advent_teaser: AdventTeaser | null;
