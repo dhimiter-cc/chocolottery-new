@@ -4344,6 +4344,84 @@
         "door": 1,
         "title": ""
       }
+    },
+    {
+      "name": "Ali (FE)",
+      "game_code": "WRAP-0409",
+      "timestamp": 1796214762,
+      "month": "2026-12",
+      "participants": 6,
+      "player_names": [
+        "Joey",
+        "Kadir",
+        "Burak",
+        "Dmj",
+        "Po",
+        "Ali (FE)"
+      ],
+      "prize_snack": null,
+      "draw": {
+        "commit": "8f1c0b4d52b0adf5f86e3fb857518934cf31af8826f2ebedc5f06bacc1d0b7ce",
+        "salt": "8c0790e759916f614f1c0d5a34b89a54",
+        "straws": [
+          30,
+          100,
+          32,
+          54,
+          69,
+          65
+        ],
+        "drawn_at": 1796214746101
+      },
+      "audit": [
+        {
+          "name": "Kadir",
+          "bar": 3,
+          "value": 54,
+          "picked_at": 1796214751639,
+          "opened_at": 1796214757522
+        },
+        {
+          "name": "Ali (FE)",
+          "bar": 1,
+          "value": 100,
+          "picked_at": 1796214750461,
+          "opened_at": 1796214757595
+        },
+        {
+          "name": "Joey",
+          "bar": 5,
+          "value": 65,
+          "picked_at": 1796214750670,
+          "opened_at": 1796214758104
+        },
+        {
+          "name": "Burak",
+          "bar": 2,
+          "value": 32,
+          "picked_at": 1796214754381,
+          "opened_at": 1796214759480
+        },
+        {
+          "name": "Po",
+          "bar": 4,
+          "value": 69,
+          "picked_at": 1796214750390,
+          "opened_at": 1796214761973
+        },
+        {
+          "name": "Dmj",
+          "bar": 0,
+          "value": 30,
+          "picked_at": 1796214754381,
+          "opened_at": 1796214762293
+        }
+      ],
+      "advent": {
+        "year": 2026,
+        "door": 2,
+        "title": ""
+      }
     }
   ]
 }
