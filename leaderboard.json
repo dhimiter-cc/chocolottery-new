@@ -4422,6 +4422,93 @@
         "door": 2,
         "title": ""
       }
+    },
+    {
+      "name": "Kayla",
+      "game_code": "BEAN-8588",
+      "timestamp": 1796385574,
+      "month": "2026-12",
+      "participants": 7,
+      "player_names": [
+        "Dmj",
+        "André",
+        "Burak",
+        "Joey",
+        "Kadir",
+        "laufey",
+        "Kayla"
+      ],
+      "prize_snack": "Pride flag 🏳️‍🌈",
+      "draw": {
+        "commit": "d3d63e8bb181a2feb064e74f69c734f3eda7124ddadc220c6f53318741864577",
+        "salt": "c6800715db0c9b1ff48d95d65ac9ca03",
+        "straws": [
+          39,
+          41,
+          16,
+          100,
+          24,
+          56,
+          27
+        ],
+        "drawn_at": 1796385557063
+      },
+      "audit": [
+        {
+          "name": "Joey",
+          "bar": 2,
+          "value": 16,
+          "picked_at": 1796385564582,
+          "opened_at": 1796385569027
+        },
+        {
+          "name": "Dmj",
+          "bar": 4,
+          "value": 24,
+          "picked_at": 1796385561512,
+          "opened_at": 1796385569638
+        },
+        {
+          "name": "Kadir",
+          "bar": 5,
+          "value": 56,
+          "picked_at": 1796385561673,
+          "opened_at": 1796385570217
+        },
+        {
+          "name": "Kayla",
+          "bar": 3,
+          "value": 100,
+          "picked_at": 1796385563096,
+          "opened_at": 1796385570310
+        },
+        {
+          "name": "Burak",
+          "bar": 6,
+          "value": 27,
+          "picked_at": 1796385561634,
+          "opened_at": 1796385572145
+        },
+        {
+          "name": "André",
+          "bar": 1,
+          "value": 41,
+          "picked_at": 1796385566159,
+          "opened_at": 1796385572838
+        },
+        {
+          "name": "laufey",
+          "bar": 0,
+          "value": 39,
+          "picked_at": 1796385566159,
+          "opened_at": 1796385574561
+        }
+      ],
+      "advent": {
+        "year": 2026,
+        "door": 3,
+        "title": ""
+      }
     }
   ]
 }
