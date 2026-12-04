@@ -4509,6 +4509,93 @@
         "door": 3,
         "title": ""
       }
+    },
+    {
+      "name": "Dmj",
+      "game_code": "CHOC-5932",
+      "timestamp": 1796385805,
+      "month": "2026-12",
+      "participants": 7,
+      "player_names": [
+        "Joey",
+        "Dmj",
+        "Burak",
+        "sofs",
+        "Kayla",
+        "Aziz",
+        "Po"
+      ],
+      "prize_snack": "KitKat",
+      "draw": {
+        "commit": "433593f6d9d7c664fc531a4e1827de1318c465c265f4c5140a57258a8cf53cca",
+        "salt": "11de9df2817d9f3eb4e33077bc6f3d4c",
+        "straws": [
+          28,
+          100,
+          51,
+          21,
+          31,
+          18,
+          56
+        ],
+        "drawn_at": 1796385752050
+      },
+      "audit": [
+        {
+          "name": "Kayla",
+          "bar": 0,
+          "value": 28,
+          "picked_at": 1796385758161,
+          "opened_at": 1796385760183
+        },
+        {
+          "name": "Po",
+          "bar": 4,
+          "value": 31,
+          "picked_at": 1796385756195,
+          "opened_at": 1796385761692
+        },
+        {
+          "name": "Aziz",
+          "bar": 5,
+          "value": 18,
+          "picked_at": 1796385757585,
+          "opened_at": 1796385761963
+        },
+        {
+          "name": "Joey",
+          "bar": 6,
+          "value": 56,
+          "picked_at": 1796385757959,
+          "opened_at": 1796385762213
+        },
+        {
+          "name": "Burak",
+          "bar": 2,
+          "value": 51,
+          "picked_at": 1796385757018,
+          "opened_at": 1796385764000
+        },
+        {
+          "name": "Dmj",
+          "bar": 1,
+          "value": 100,
+          "picked_at": 1796385756499,
+          "opened_at": 1796385765613
+        },
+        {
+          "name": "sofs",
+          "bar": 3,
+          "value": 21,
+          "picked_at": 1796385758161,
+          "opened_at": null
+        }
+      ],
+      "advent": {
+        "year": 2026,
+        "door": 4,
+        "title": ""
+      }
     }
   ]
 }
