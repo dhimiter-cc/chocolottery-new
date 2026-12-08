@@ -4596,6 +4596,111 @@
         "door": 4,
         "title": ""
       }
+    },
+    {
+      "name": "Bart",
+      "game_code": "CHOC-3704",
+      "timestamp": 1796740056,
+      "month": "2026-12",
+      "participants": 9,
+      "player_names": [
+        "Po",
+        "Thea",
+        "Ali (FE)",
+        "Kayla",
+        "Bart",
+        "Theresa",
+        "Omar El",
+        "Sofia",
+        "Joey"
+      ],
+      "prize_snack": null,
+      "draw": {
+        "commit": "7b0d55da509980e3cb825dae757f3a280dd2f3b76e78d470edecba4d7b23645f",
+        "salt": "3474dbc23600c8549b9d16f59bff39d7",
+        "straws": [
+          44,
+          32,
+          19,
+          57,
+          54,
+          69,
+          27,
+          34,
+          100
+        ],
+        "drawn_at": 1796740039051
+      },
+      "audit": [
+        {
+          "name": "Joey",
+          "bar": 6,
+          "value": 27,
+          "picked_at": 1796740045255,
+          "opened_at": 1796740050336
+        },
+        {
+          "name": "Ali (FE)",
+          "bar": 2,
+          "value": 19,
+          "picked_at": 1796740043707,
+          "opened_at": 1796740051461
+        },
+        {
+          "name": "Kayla",
+          "bar": 1,
+          "value": 32,
+          "picked_at": 1796740045964,
+          "opened_at": 1796740052297
+        },
+        {
+          "name": "Thea",
+          "bar": 7,
+          "value": 34,
+          "picked_at": 1796740048863,
+          "opened_at": 1796740052410
+        },
+        {
+          "name": "Po",
+          "bar": 4,
+          "value": 54,
+          "picked_at": 1796740043925,
+          "opened_at": 1796740053374
+        },
+        {
+          "name": "Sofia",
+          "bar": 3,
+          "value": 57,
+          "picked_at": 1796740045677,
+          "opened_at": 1796740053971
+        },
+        {
+          "name": "Omar El",
+          "bar": 5,
+          "value": 69,
+          "picked_at": 1796740043820,
+          "opened_at": 1796740055057
+        },
+        {
+          "name": "Bart",
+          "bar": 8,
+          "value": 100,
+          "picked_at": 1796740048863,
+          "opened_at": 1796740055519
+        },
+        {
+          "name": "Theresa",
+          "bar": 0,
+          "value": 44,
+          "picked_at": 1796740046231,
+          "opened_at": 1796740056553
+        }
+      ],
+      "advent": {
+        "year": 2026,
+        "door": 5,
+        "title": ""
+      }
     }
   ]
 }
