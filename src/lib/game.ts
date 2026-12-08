@@ -172,6 +172,24 @@ export function pickPrizeSnack(game: Game): PrizeSnack | null {
 // only oversees neither counts towards the two nor gets a straw.
 //
 // Shared by the host's manual start and the lobby timer's auto-start.
+/** Back to a clean slate for the next round: the same players, nothing drawn, no
+ *  winner, prize or door. The lobby's own state (votes, cupboard, tricks) stays. */
+export function resetRound(game: Game): void {
+  game.state = 'lobby';
+  game.straws = null;
+  game.winner_token = null;
+  game.prize_snack = null;
+  game.door = null;
+  game.trick_pick = null;
+  game.advent = null;
+  game.prize_given_id = null;
+  game.prize_given_name = null;
+  for (const t of Object.keys(game.players)) {
+    game.players[t].straw_index = null;
+    game.players[t].unwrap = 0;
+  }
+}
+
 export function beginPicking(game: Game): boolean {
   const now = Math.floor(Date.now() / 1000);
   const draw = drawEntries(game);

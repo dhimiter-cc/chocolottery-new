@@ -25,10 +25,10 @@
 <header class="advent-head">
   <h1>{street.title} <span>{street.year}</span></h1>
   <p class="advent-intro">{street.intro}</p>
-  <p class="advent-status" aria-live="polite"><b>{street.openCount}</b> of 24 open · {street.status}</p>
+  <p class="advent-status" aria-live="polite"><b>{street.openCount}</b> of {street.total} open · {street.status}</p>
 </header>
 
-<ol class="street" class:has-winner={!!winner && lit} aria-label={`${street.title}: 24 doors`}>
+<ol class="street" class:has-winner={!!winner && lit} aria-label={`${street.title}: ${street.total} doors`}>
   {#each street.houses as h (h.door)}
     {@const picked = winner?.door === h.door}
     {@const isWinner = picked && !soon}

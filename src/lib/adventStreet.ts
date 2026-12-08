@@ -1,6 +1,6 @@
 // The advent calendar drawn as a street of Amsterdam canal houses: everything the
 // /advent page and the reveal's calendar moment (AdventMorph.svelte) need, worked
-// out on the server so both draw the same street. The 24 doors stand in a shuffled
+// out on the server so both draw the same street. The doors (one per office day) stand in a shuffled
 // order that is the same on every screen for the year.
 import { getTheme } from '../themes/index.js';
 import { adventEvent, adventView, dayLabel } from './advent.js';
@@ -42,7 +42,7 @@ export function adventStreet(): Street | null {
   const openedBy = new Map(view.opened.map((o) => [o.door, o]));
   const waiting = new Set(view.waiting);
 
-  // The 24 doors shuffled, the same way for everyone, once per year.
+  // The doors shuffled, the same way for everyone, once per year.
   const rand = seeded(view.year * 7919);
   const order = view.schedule.map((d) => d.door);
   for (let i = order.length - 1; i > 0; i--) {
@@ -52,7 +52,7 @@ export function adventStreet(): Street | null {
 
   const houses = order.map((door, i): StreetHouse => {
     const r = seeded(view.year * 31 + door * 97);
-    const day = view.schedule[door - 1];
+    const day = view.schedule.find((d) => d.door === door)!;
     const won = openedBy.get(door);
     const prize = prizes[String(door)];
     const gable = GABLES[Math.floor(r() * GABLES.length)];
@@ -63,7 +63,7 @@ export function adventStreet(): Street | null {
       facade: FACADES[Math.floor(r() * FACADES.length)],
       lift: Math.round(r() * 14),
       state: won ? 'open' : waiting.has(door) ? 'waiting' : 'shut',
-      opensOn: dayLabel(day.opensOn),
+      opensOn: dayLabel(day.date),
       title: (won?.title || prize?.title || '').trim(),
       name: won?.name ?? '',
       icon: !!(won && prize?.svg),
@@ -72,16 +72,16 @@ export function adventStreet(): Street | null {
   });
 
   const openCount = view.opened.length;
-  const firstOpens = view.schedule[0].opensOn;
+  const firstOpens = view.schedule[0].date;
   const status = !view.live || view.today < firstOpens
     ? `The first door opens on ${dayLabel(firstOpens)}.`
     : view.waiting.length
       ? view.waiting.length === 1
         ? `Door ${view.waiting[0]} is waiting: the next win opens it.`
         : `${view.waiting.length} doors are waiting today. The next win opens door ${view.waiting[0]}.`
-      : openCount === 24
+      : openCount === view.total
         ? 'Every door is open. Merry Christmas!'
         : 'Nothing waiting today. Come back tomorrow.';
 
-  return { title: words.title, intro: words.intro, surprise: words.surprise, year: view.year, openCount, status, houses };
+  return { title: words.title, intro: words.intro, surprise: words.surprise, year: view.year, openCount, total: view.total, status, houses };
 }

@@ -1,11 +1,11 @@
 // The advent calendar: a theme feature, on while the live theme (baseThemeId, the
-// one everyone gets, not a visitor's preview) has `advent` words. 24 doors, for
-// 1 to 24 December of the season.
+// one everyone gets, not a visitor's preview) has `advent` words. One door for every
+// office day (Monday to Friday) from 1 to 24 December of the season; weekends have
+// no door at all.
 //
 // The rule, as agreed for the office:
-//   - door N belongs to N December; a Saturday's door opens on the Friday before
-//     and a Sunday's on the Monday after, so Fridays and Mondays have two doors
-//     and two rounds to play
+//   - door N belongs to N December and opens that day; its number is the date, so
+//     the numbers skip the weekends
 //   - every win opens exactly one door: the oldest one that has opened and is
 //     still shut, so the doors of a day nobody played roll over to the next wins
 //   - once every door that has opened is taken, a win gets the usual prize only
@@ -52,32 +52,25 @@ export function seasonYear(): number {
   return Number((w?.from ?? adventToday()).slice(0, 4));
 }
 
-function addDays(date: string, n: number): string {
-  const d = new Date(`${date}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
-
 /** "Tue 1 Dec": how the calendar writes a day. */
 export const dayLabel = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 export interface DoorDay {
   door: number;
-  /** The door's own date. */
+  /** The door's own date, and the day it opens. */
   date: string;
-  /** When it can be opened: the date, or the Friday before / Monday after a weekend. */
-  opensOn: string;
 }
 
+/** The office days of 1 to 24 December: Monday to Friday, weekends skipped. */
 export function schedule(year = seasonYear()): DoorDay[] {
-  return Array.from({ length: DOORS }, (_, i) => {
-    const door = i + 1;
+  const days: DoorDay[] = [];
+  for (let door = 1; door <= DOORS; door++) {
     const date = `${year}-12-${String(door).padStart(2, '0')}`;
     const weekday = new Date(`${date}T12:00:00Z`).getUTCDay(); // 0 Sunday, 6 Saturday
-    const opensOn = weekday === 6 ? addDays(date, -1) : weekday === 0 ? addDays(date, 1) : date;
-    return { door, date, opensOn };
-  });
+    if (weekday !== 0 && weekday !== 6) days.push({ door, date });
+  }
+  return days;
 }
 
 // ── Which doors are open ─────────────────────────────────────────────────────
@@ -105,8 +98,9 @@ function seed(): void {
 
 export function openedDoors(year = seasonYear()): OpenedDoor[] {
   seed();
+  const doors = new Set(schedule(year).map((d) => d.door));
   return [...opened.entries()]
-    .filter(([k]) => k.startsWith(`${year}:`))
+    .filter(([k, v]) => k.startsWith(`${year}:`) && doors.has(v.door))
     .map(([, v]) => v)
     .sort((a, b) => a.door - b.door);
 }
@@ -115,7 +109,7 @@ export function openedDoors(year = seasonYear()): OpenedDoor[] {
 export function waitingDoors(year = seasonYear(), today = adventToday()): number[] {
   seed();
   return schedule(year)
-    .filter((d) => d.opensOn <= today && !opened.has(key(year, d.door)))
+    .filter((d) => d.date <= today && !opened.has(key(year, d.door)))
     .map((d) => d.door);
 }
 
@@ -152,10 +146,10 @@ export function adventTeaser(today = adventToday()): AdventTeaser | null {
   const { teaseFrom, teaseTo } = s.advent;
   if (!teaseFrom || today < teaseFrom || today > teaseTo) return null;
   const first = schedule()[0];
-  if (today >= first.opensOn) return null;
-  const days = Math.round((Date.parse(`${first.opensOn}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86_400_000);
+  if (today >= first.date) return null;
+  const days = Math.round((Date.parse(`${first.date}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86_400_000);
   const w = getTheme(event.id).advent!;
-  const date = dayLabel(first.opensOn);
+  const date = dayLabel(first.date);
   return {
     door: first.door,
     today,
@@ -176,6 +170,7 @@ export function adventView() {
     today,
     live: !!adventTheme(),
     schedule: schedule(year),
+    total: schedule(year).length,
     opened: openedDoors(year),
     waiting: waitingDoors(year, today),
   };

@@ -178,6 +178,21 @@
     conn.refresh();
   }
 
+  // After a round: the same people play again, no lobby in between. The server
+  // clears the old round and starts picking; every screen follows on its next poll.
+  let anotherRoundBusy = $state(false);
+  async function handleAnotherRound() {
+    if (anotherRoundBusy) return;
+    anotherRoundBusy = true;
+    actionError = '';
+    try {
+      const { ok, data } = await post('/api/another-round', { code });
+      if (!ok) actionError = data?.error ?? 'Could not start another round';
+      conn.refresh();
+    } catch { actionError = 'Could not start another round'; }
+    finally { anotherRoundBusy = false; }
+  }
+
   async function handleRestart() {
     if (!restartArmed) {
       restartArmed = true;
@@ -283,7 +298,8 @@
 
   $effect(() => {
     const current = phase;
-    if (prevPhase === 'lobby' && current === 'picking') {
+    // Picking follows the lobby, or (another round) the end of the last round.
+    if ((prevPhase === 'lobby' || prevPhase === 'reveal' || prevPhase === 'done') && current === 'picking') {
       countdownRef?.run();
     }
     prevPhase = current;
@@ -385,8 +401,8 @@
   $effect(() => {
     const current = phase;
     const hasWinner = !!gameState?.winner_token;
-    // A restart re-arms it for the next round.
-    if (current === 'lobby') payoffFired = false;
+    // A restart (lobby) or another round (picking) re-arms it for the next round.
+    if (current === 'lobby' || current === 'picking') payoffFired = false;
     if (!ticketIsEventDay || payoffFired) return;
     if (current !== 'reveal' && current !== 'done') return;
     if (!hasWinner) return;
@@ -527,8 +543,20 @@
                     +30s
                   </button>
                 {/if}
+                {#if phase !== 'lobby'}
+                  <button
+                    class="btn btn-primary big"
+                    disabled={onlineCount < 2 || needsTrick || anotherRoundBusy}
+                    title={onlineCount < 2 ? 'Needs 2+ players here' : 'Same players, straight into the next draw'}
+                    onclick={handleAnotherRound}
+                  >
+                    ↻ Another round
+                  </button>
+                {/if}
                 <button
-                  class="btn btn-primary big"
+                  class="btn big"
+                  class:btn-primary={phase === 'lobby'}
+                  class:btn-ghost={phase !== 'lobby'}
                   disabled={actionBtnDisabled}
                   onclick={phase === 'lobby' ? handleStart : () => { window.location.href = '/'; }}
                 >

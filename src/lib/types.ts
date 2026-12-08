@@ -145,7 +145,7 @@ export interface GameStateResponse {
    *  whether /api/advent/<door> has a picture. */
   advent: { door: number; title: string; icon: boolean } | null;
   /** Advent, before the reveal: the door this round will open, and how many are
-   *  waiting today (more than one on a Friday or Monday, or after a missed day). */
+   *  waiting today (more than one after a missed day). */
   advent_next: { door: number; waiting: number } | null;
   /** Advent, before its first door: the teaser (lib/advent.ts adventTeaser), in
    *  every phase while it runs. */

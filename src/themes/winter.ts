@@ -104,7 +104,7 @@ export const WINTER: EventTheme = {
   // The advent calendar (lib/advent.ts): every win opens the next door.
   advent: {
     title: 'Advent calendar',
-    intro: "One door for every day from 1 to 24 December. Every win opens the next door: Saturday's opens on Friday and Sunday's on Monday, so those days have two rounds.",
+    intro: "One door for every office day from 1 to 24 December. Every win opens the next door, and a day nobody played rolls over to the next win.",
     lobbyNext: '🎄 This round opens advent door {door}',
     lobbyWaiting: '{n} doors waiting today',
     revealLead: '🎄 Advent door {door}',
