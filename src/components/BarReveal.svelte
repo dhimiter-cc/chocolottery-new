@@ -44,14 +44,8 @@
     onFireDrop?: (x: number, y: number) => void;
   } = $props();
 
-  // The first winner's bar is the hero; a second winner (host dealt two golden
-  // tickets) shares the name line and shows a golden bar in the row below.
-  // In the server's order (lowest bar first), which is also the advent doors' order.
-  let winners = $derived(game.winner_tokens.flatMap(t => game.players.find(p => p.token === t) ?? []));
-  let winner = $derived(winners[0] ?? null);
-  let two = $derived(winners.length > 1);
-  let winnerNames = $derived(winners.map(p => p.name).join(' & '));
-  let iWon = $derived(winners.some(p => p.is_me));
+  let winner = $derived(game.players.find(p => p.token === game.winner_token) ?? null);
+  let iWon = $derived(!!winner && winner.is_me);
   let others = $derived(
     game.players
       .filter(p => p.token !== game.winner_token && p.straw_index != null)
@@ -75,8 +69,8 @@
   let message = $derived.by(() => {
     if (!winner) return '';
     if (iWon) return copy['reveal.winnerMsg'];
-    if (game.host?.is_me && !game.host_plays) return copy[two ? 'reveal.hostMsgTwo' : 'reveal.hostMsg'];
-    return me ? copy[two ? 'reveal.guestMsgTwo' : 'reveal.guestMsg'] : '';
+    if (game.host?.is_me && !game.host_plays) return copy['reveal.hostMsg'];
+    return me ? copy['reveal.guestMsg'] : '';
   });
 
   const reducedMotion =
@@ -134,7 +128,7 @@
     <!-- Keyed so each line re-runs its entrance. -->
     {#key beat}
       <div class="bar-reveal-beat" aria-live="polite">
-        <p class="bar-reveal-beat-line">{beat === 0 ? copy['reveal.beatOpen'] : copy[two ? 'reveal.beatTicketTwo' : 'reveal.beatTicket']}</p>
+        <p class="bar-reveal-beat-line">{beat === 0 ? copy['reveal.beatOpen'] : copy['reveal.beatTicket']}</p>
         <span class="bar-reveal-beat-dots" aria-hidden="true"><i></i><i></i><i></i></span>
       </div>
     {/key}
@@ -157,8 +151,8 @@
     <div class="bar-reveal-side">
       <div class="bar-reveal-text" class:shown={showName}>
         {#if showName}
-          <div class="overlay-headline">{copy[two ? 'reveal.headlineTwo' : 'reveal.headline']} {two ? 'bars' : 'bar'} Nº {winners.map(p => String(p.straw_index! + 1).padStart(2, '0')).join(' & ')}</div>
-          <div class="winner-name">{winnerNames}</div>
+          <div class="overlay-headline">{copy['reveal.headline']} bar Nº {String(winner.straw_index + 1).padStart(2, '0')}</div>
+          <div class="winner-name">{winner.name}</div>
           {#if message}<div class="overlay-sub">{message}</div>{/if}
         {/if}
       </div>
@@ -171,14 +165,14 @@
   <!-- The theme's guest at the reveal (Santa, at Winter). Loaded once the bar lights
        up, plays when the name lands. -->
   {#if theme.cameo && winner && started}
-    <RevealCameo cameo={theme.cameo} active={showName} winnerName={winnerNames} {two} {iWon} {onFireDrop} />
+    <RevealCameo cameo={theme.cameo} active={showName} winnerName={winner.name} {iWon} {onFireDrop} />
   {/if}
 
   {#if others.length && started}
     <div class="bar-reveal-rest">
       {#each others as p (p.token)}
         <figure>
-          <ChocolateBar step={UNWRAP_STEPS} number={p.straw_index! + 1} golden={game.winner_tokens.includes(p.token)} />
+          <ChocolateBar step={UNWRAP_STEPS} number={p.straw_index! + 1} golden={false} />
           <figcaption>{p.is_me ? 'You' : p.name}</figcaption>
         </figure>
       {/each}

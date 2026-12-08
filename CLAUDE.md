@@ -116,15 +116,8 @@ back to the default, so nothing is left half-themed.
 - **Advent calendar** (`advent` words on a theme, today Winter; `lib/advent.ts`). While the
   *live* theme (`baseThemeId`, never a visitor's preview) has it, each win opens one door:
   the oldest door that has opened and is still shut (door N is N December; a Saturday's door
-  opens the Friday before, a Sunday's the Monday after, so those days have two doors; a
-  missed day rolls over). **Two winners** (host's lobby checkbox, `game.two_winners`, needs
-  3+ in the draw) is how a Friday or Monday opens both in one round: `generateStraws` deals
-  two `100`s, `winner_tokens` lists the winners lowest number first, each claims a door in
-  that order and gets its own leaderboard record (so fairness counts 2/n). The lobby names
-  the doors by weekday ("Friday's door 4 and Saturday's door 5", `advent_next.doors`) and
-  nudges the host; the reveal shows a card per door and the street lights both houses.
-  Every copy line that assumes one winner has a `…Two` variant in `themes/types.ts`.
-  `finalizePicking` claims it (`claimDoor`, taken in memory at once)
+  opens the Friday before, a Sunday's the Monday after, so those days take two rounds; a
+  missed day rolls over). `finalizePicking` claims it (`claimDoor`, taken in memory at once)
   and records it on the win (`LeaderboardWin.advent`), so the durable leaderboard is where
   open doors live; `noteWins` indexes them as the leaderboard loads. `sanitiseState` sends
   `advent` (the opened door, after the reveal) and `advent_next` (before it, for the lobby

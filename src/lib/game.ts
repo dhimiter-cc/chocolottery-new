@@ -98,15 +98,15 @@ export function generateGameCode(): string | null {
   return null;
 }
 
-/** `winners` golden straws (the `100`s), but always at least one loser. */
-export function generateStraws(n: number, winners = 1): number[] {
+export function generateStraws(n: number): number[] {
   const deck = Array.from({ length: n }, (_, i) => i);
   for (let i = n - 1; i > 0; i--) {
     const j = randomInt(i + 1);
     [deck[i], deck[j]] = [deck[j], deck[i]];
   }
+  const winnerPos = deck[0];
   const straws = Array.from({ length: n }, () => randomInt(15, 71));
-  for (const pos of deck.slice(0, Math.max(1, Math.min(winners, n - 1)))) straws[pos] = 100;
+  straws[winnerPos] = 100;
   return straws;
 }
 
@@ -184,13 +184,12 @@ export function beginPicking(game: Game): boolean {
     game.players[t].picked_at = null;
     game.players[t].opened_at = null;
   }
-  game.straws = generateStraws(draw.length, game.two_winners ? 2 : 1);
+  game.straws = generateStraws(draw.length);
   game.draw_salt = randomBytes(16).toString('hex');
   game.draw_commit = drawCommit(game.straws, game.draw_salt);
   game.drawn_at = Date.now();
   game.state = 'picking';
   game.winner_token = null;
-  game.winner_tokens = [];
   game.lobby_deadline = null;
   game.picking_deadline = null;
   return true;
@@ -219,35 +218,28 @@ export function assignRemainingStraws(game: Game): void {
   }
 }
 
-// Resolve a fully-picked game: find the 100-straw holder(s), flip to `reveal`,
-// choose the prize snack, and return one leaderboard record per winner for the
-// caller to append (outside the game lock). Shared by pick.ts and resolve.ts.
-// With two winners there are two records, so the fairness check's expected
-// wins come out as 2/n per player without knowing about the mode.
-export function finalizePicking(game: Game): LeaderboardWin[] | null {
+// Resolve a fully-picked game: find the 100-straw holder, flip to `reveal`,
+// choose the prize snack, and return a leaderboard record for the caller to
+// append (outside the game lock). Shared by pick.ts and resolve.ts.
+export function finalizePicking(game: Game): LeaderboardWin | null {
+  let winnerToken: string | null = null;
   const draw = drawEntries(game);
-  // Lowest straw/bar number first, so names, numbers and advent doors line up
-  // on every screen: bar 01 opens the older door.
-  const winnerTokens = draw
-    .filter(([, p]) => p.straw_index !== null && Array.isArray(game.straws) && game.straws[p.straw_index] === 100)
-    .sort(([, a], [, b]) => a.straw_index! - b.straw_index!)
-    .map(([t]) => t);
-  const winnerToken = winnerTokens[0] ?? null;
+  for (const [t, p] of draw) {
+    if (p.straw_index !== null && Array.isArray(game.straws) && game.straws[p.straw_index] === 100) {
+      winnerToken = t;
+      break;
+    }
+  }
   game.winner_token = winnerToken;
-  game.winner_tokens = winnerTokens;
   game.state = 'reveal';
   game.picking_deadline = null;
   game.prize_snack = pickPrizeSnack(game);
   // Trick or treat: the door comes from the sealed draw, so it can't be gamed.
   game.door = game.draw_salt ? doorFor(game.draw_salt) : 'treat';
   game.trick_pick = game.door === 'trick' ? pickTrick(game.tricks) : null;
-  // Advent: every win opens the next door, while the live theme runs a calendar
-  // and doors are waiting. Two winners on a Friday or Monday open both of the day's.
-  const claims = winnerTokens.map((t) => claimDoor(game.players[t].name, game.code));
-  game.advent = winnerTokens.flatMap((t, i) => {
-    const c = claims[i];
-    return c ? [{ door: c.door, title: c.title, name: game.players[t].name }] : [];
-  });
+  // Advent: a win opens the next door, while the live theme runs a calendar.
+  const advent = winnerToken ? claimDoor(game.players[winnerToken].name, game.code) : null;
+  game.advent = advent ? { door: advent.door, title: advent.title } : null;
 
   if (!winnerToken) return null;
   const straws = Array.isArray(game.straws) ? game.straws : [];
@@ -261,11 +253,10 @@ export function finalizePicking(game: Game): LeaderboardWin[] | null {
   }));
   // Opened bars in the order they were opened, host-opened ones last.
   if (bars) audit.sort((a, b) => (a.opened_at ?? Infinity) - (b.opened_at ?? Infinity));
-  const timestamp = Math.floor(Date.now() / 1000);
-  return winnerTokens.map((t, i) => ({
-    name: game.players[t].name,
+  return {
+    name: game.players[winnerToken].name,
     game_code: game.code,
-    timestamp,
+    timestamp: Math.floor(Date.now() / 1000),
     month: new Date().toISOString().slice(0, 7),
     // The draw only: a host who oversees had no chance, so they mustn't
     // dilute anyone's expected wins in the fairness check.
@@ -276,15 +267,14 @@ export function finalizePicking(game: Game): LeaderboardWin[] | null {
       ? { draw: { commit: game.draw_commit, salt: game.draw_salt, straws, drawn_at: game.drawn_at ?? null } }
       : {}),
     audit,
-    // The door this winner opened, if one was left.
-    ...(claims[i] ? { advent: claims[i]! } : {}),
-  }));
+    ...(advent ? { advent } : {}),
+  };
 }
 
 // Everyone holds a straw/bar. Straws resolve on the spot; bars go on to the
 // unwrapping phase, where the round only ends once every bar is open.
 // Shared by pick.ts (last pick) and resolve.ts (host force).
-export function afterAllPicked(game: Game): LeaderboardWin[] | null {
+export function afterAllPicked(game: Game): LeaderboardWin | null {
   if (gameStyle(game) !== 'bars') return finalizePicking(game);
   game.state = 'unwrapping';
   game.picking_deadline = null;
@@ -300,7 +290,7 @@ export function allBarsOpen(game: Game): boolean {
 // Host escape hatch for bar mode: tear every remaining bar open at once.
 // Needed when someone has wandered off. Those bars get no `opened_at`, so the
 // audit trail shows the host opened them, not their holder.
-export function openAllBars(game: Game): LeaderboardWin[] | null {
+export function openAllBars(game: Game): LeaderboardWin | null {
   for (const [, p] of drawEntries(game)) p.unwrap = UNWRAP_STEPS;
   return finalizePicking(game);
 }
@@ -381,11 +371,11 @@ function mirror(wins: LeaderboardWin[]): Promise<unknown> {
 // loses, this is long done.
 void hydrateLeaderboard();
 
-export async function appendLeaderboard(...win: LeaderboardWin[]): Promise<void> {
+export async function appendLeaderboard(win: LeaderboardWin): Promise<void> {
   await hydrateLeaderboard();
 
   const wins = await withLock(LB_FILE, async () => {
-    const merged = [...(await readLocalWins()), ...win];
+    const merged = [...(await readLocalWins()), win];
     await writeLocalWins(merged);
     return merged;
   });
@@ -428,15 +418,6 @@ export function cupboardPublic(): { id: string; name: string; stock: number }[] 
 }
 
 // ── State sanitisation ────────────────────────────────────────────────────────
-/** Golden straws/bars in this round: counted from the deal once there is one,
- *  in the lobby what Start would deal (generateStraws keeps one loser). */
-function goldenCount(game: Game): number {
-  if (game.state !== 'lobby' && Array.isArray(game.straws)) {
-    return game.straws.filter((v) => v === 100).length || 1;
-  }
-  return game.two_winners && drawEntries(game).length > 2 ? 2 : 1;
-}
-
 function hostInfo(game: Game, myToken: string | null, now: number): GameStateResponse['host'] {
   const t = game.creator_token;
   const p = t ? game.players[t] : null;
@@ -508,9 +489,6 @@ export function sanitiseState(game: Game, myToken: string | null): GameStateResp
     players,
     straws:           strawsOut,
     winner_token:     game.winner_token,
-    winner_tokens:    game.winner_tokens ?? (game.winner_token ? [game.winner_token] : []),
-    two_winners:      !!game.two_winners,
-    golden_count:     goldenCount(game),
     creator_token:    game.creator_token,
     is_host:          !!(myToken && game.creator_token === myToken),
     my_token:         myToken,
@@ -536,14 +514,9 @@ export function sanitiseState(game: Game, myToken: string | null): GameStateResp
     spectating:       iAmSpectator || (isHostMe && !hostPlays(game)),
     draw_commit:     game.state === 'lobby' ? null : game.draw_commit ?? null,
     draw_salt:        revealed ? game.draw_salt ?? null : null,
-    advent:           revealed
-      ? [game.advent ?? []].flat().map((a) => ({
-          door: a.door,
-          title: a.title,
-          name: a.name ?? game.players[game.winner_token ?? '']?.name ?? '',
-          icon: !!getSettings().advent.prizes[String(a.door)]?.svg,
-        }))
-      : [],
+    advent:           revealed && game.advent
+      ? { ...game.advent, icon: !!getSettings().advent.prizes[String(game.advent.door)]?.svg }
+      : null,
     advent_next:      revealed ? null : nextDoor(),
     advent_teaser:    adventTeaser(),
   };

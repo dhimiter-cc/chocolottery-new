@@ -19,12 +19,9 @@
     "Choose wisely. Or wildly. The wrapper won't tell you.",
   ];
 
-  // Two winners: the quip that counts the tickets says two.
-  let two = $derived(game.golden_count > 1);
   let quip = $derived.by(() => {
     const seed = (game.my_token || '').charCodeAt(0) || 0;
-    const i = seed % QUIPS.length;
-    return i === 0 && two ? 'Pick a bar. Two of them have a golden ticket in it.' : QUIPS[i];
+    return QUIPS[seed % QUIPS.length];
   });
 
   $effect(() => { preloadTicket(); });
@@ -38,7 +35,7 @@
 
   let phaseText = $derived.by(() => {
     if (remaining === 0) return 'Handing out the bars…';
-    if (spectating) return `${remaining} still choosing. ${two ? 'Two of these bars have a golden ticket.' : 'One of these bars has the golden ticket.'}`;
+    if (spectating) return `${remaining} still choosing. One of these bars has the golden ticket.`;
     if (game.my_straw == null) return quip;
     return `Got yours. Waiting for ${remaining} more.`;
   });

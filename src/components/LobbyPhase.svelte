@@ -30,25 +30,6 @@
   const copy = theme.copy;
   const trickWords = theme.trickOrTreat;
   const adventWords = theme.advent;
-
-  // Advent: which doors this round opens. On a Friday or Monday two are waiting,
-  // and naming them by day ("Friday's door 4 and Saturday's door 5") is what says
-  // why. The pill states the doors; the line under it says what this round does,
-  // or, on the host's screen, how to open both at once.
-  let advent = $derived.by(() => {
-    const n = game.advent_next;
-    const w = adventWords;
-    if (!n || !w) return null;
-    const [a, b] = n.doors;
-    if (!b) return { head: w.lobbyNext.replace('{door}', String(a.door)), note: game.two_winners ? w.lobbyOneForTwo : '', hint: false };
-    const name = (d: { door: number; day: string }) => w.doorOfDay.replace('{day}', d.day).replace('{door}', String(d.door));
-    const head = (n.waiting > 2 ? w.lobbyManyDoors.replace('{n}', String(n.waiting)) : w.lobbyTwoDoors)
-      .replace('{first}', name(a))
-      .replace('{second}', name(b));
-    if (game.two_winners) return { head, note: w.lobbyTwoOn, hint: false };
-    if (game.is_host) return { head, note: w.lobbyTwoHint, hint: true };
-    return { head, note: w.lobbyTwoOff.replace('{door}', String(a.door)).replace('{next}', String(b.door)), hint: false };
-  });
   let stocked = $derived(game.cupboard.filter((c) => c.stock > 0).map((c) => c.name));
   // The cupboard button's leading emoji, as a compact icon button.
   const cupboardIcon = copy['snacks.cupboardBtn'].split(' ')[0];
@@ -92,9 +73,12 @@
     <div class="lobby-host">Hosted by {game.host.is_me ? 'you' : game.host.name} · not in the draw</div>
   {/if}
     <!-- Advent calendar: the door this round opens, linked to the whole calendar. -->
-    {#if advent}
-      <a class="lobby-advent" href="/advent" target="_blank" rel="noreferrer">{advent.head}</a>
-      {#if advent.note}<p class="lobby-advent-note" class:hint={advent.hint}>{advent.note}</p>{/if}
+    {#if game.advent_next && adventWords}
+      <a class="lobby-advent" href="/advent" target="_blank" rel="noreferrer">
+        {adventWords.lobbyNext.replace('{door}', String(game.advent_next.door))}{game.advent_next.waiting > 1
+          ? ` · ${adventWords.lobbyWaiting.replace('{n}', String(game.advent_next.waiting))}`
+          : ''}
+      </a>
     {:else if game.advent_teaser}
       <!-- Before the first door, while the teaser runs (/admin): when it opens. -->
       <a class="lobby-advent" href="/advent" target="_blank" rel="noreferrer">{game.advent_teaser.lobby}</a>

@@ -40,10 +40,6 @@
   });
 
   let winner = $derived(game.players.find((p) => p.token === game.winner_token) ?? null);
-  // Who does the trick: both winners, with two.
-  let doers = $derived(
-    game.winner_tokens.flatMap((t) => game.players.find((p) => p.token === t) ?? []).map((p) => (p.is_me ? 'You' : p.name)).join(' & '),
-  );
 </script>
 
 {#if words && game.door && winner && step > 0}
@@ -57,7 +53,7 @@
       {#if game.trick}
         <p class="tot-trick-text">“{game.trick.text}”</p>
         <p class="tot-note">
-          {doers} · {words.trickNote}
+          {winner.is_me ? 'You' : winner.name} · {words.trickNote}
           {game.trick.random ? ' (from the house, nobody suggested any)' : ` · suggested by ${game.trick.author_name}`}
         </p>
       {/if}

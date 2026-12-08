@@ -4,12 +4,10 @@
 //
 // The rule, as agreed for the office:
 //   - door N belongs to N December; a Saturday's door opens on the Friday before
-//     and a Sunday's on the Monday after, so Fridays and Mondays have two doors.
-//     That is what the host's "Two winners" round is for: both doors in one round
-//     (or two ordinary rounds, as before)
+//     and a Sunday's on the Monday after, so Fridays and Mondays have two doors
+//     and two rounds to play
 //   - every win opens exactly one door: the oldest one that has opened and is
-//     still shut, so the doors of a day nobody played roll over to the next wins.
-//     With two winners, the lower straw/bar number takes the older door
+//     still shut, so the doors of a day nobody played roll over to the next wins
 //   - once every door that has opened is taken, a win gets the usual prize only
 //
 // Which doors are open is not stored on its own: a win records its door
@@ -136,20 +134,11 @@ export function claimDoor(winner: string, gameCode: string): AdventClaim | null 
   return { year, door, title };
 }
 
-/** "Saturday": the weekday a door belongs to (its own date, not when it opens). */
-export function doorWeekday(door: number, year = seasonYear()): string {
-  return new Date(`${year}-12-${String(door).padStart(2, '0')}T12:00:00Z`)
-    .toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
-}
-
-/** What the lobby shows: the next two doors (the most one round can open) with
- *  their weekdays, and how many are waiting. */
-export function nextDoor(): { doors: { door: number; day: string }[]; waiting: number } | null {
+/** What the lobby shows: the door this round will open, and how many are waiting. */
+export function nextDoor(): { door: number; waiting: number } | null {
   if (!adventTheme()) return null;
-  const year = seasonYear();
-  const waiting = waitingDoors(year);
-  if (!waiting.length) return null;
-  return { doors: waiting.slice(0, 2).map((door) => ({ door, day: doorWeekday(door, year) })), waiting: waiting.length };
+  const waiting = waitingDoors();
+  return waiting.length ? { door: waiting[0], waiting: waiting.length } : null;
 }
 
 /** Before the first door opens, inside the teaser dates set in /admin (and while

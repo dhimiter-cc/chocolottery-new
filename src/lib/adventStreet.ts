@@ -3,7 +3,7 @@
 // out on the server so both draw the same street. The 24 doors stand in a shuffled
 // order that is the same on every screen for the year.
 import { getTheme } from '../themes/index.js';
-import { adventEvent, adventView, dayLabel, doorWeekday } from './advent.js';
+import { adventEvent, adventView, dayLabel } from './advent.js';
 import { getSettings } from './settings.js';
 import { seeded } from './bars.js';
 import type { Street, StreetHouse } from './adventDoors.js';
@@ -73,15 +73,12 @@ export function adventStreet(): Street | null {
 
   const openCount = view.opened.length;
   const firstOpens = view.schedule[0].opensOn;
-  const [first, second] = view.waiting.map((d) => `${doorWeekday(d, view.year)}'s door ${d}`);
   const status = !view.live || view.today < firstOpens
     ? `The first door opens on ${dayLabel(firstOpens)}.`
     : view.waiting.length
       ? view.waiting.length === 1
         ? `Door ${view.waiting[0]} is waiting: the next win opens it.`
-        : view.waiting.length === 2
-          ? `Two doors are waiting today: ${first} and ${second}. A round with two winners opens both.`
-          : `${view.waiting.length} doors are waiting today. The next win opens ${first}; a round with two winners opens ${second} too.`
+        : `${view.waiting.length} doors are waiting today. The next win opens door ${view.waiting[0]}.`
       : openCount === 24
         ? 'Every door is open. Merry Christmas!'
         : 'Nothing waiting today. Come back tomorrow.';
