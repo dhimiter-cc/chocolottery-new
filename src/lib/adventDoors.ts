@@ -1,7 +1,7 @@
 // Advent calendar bits that both the server and the browser use. The street itself
 // is worked out on the server (lib/adventStreet.ts).
 
-/** How many doors the advent calendar has (1 to 24 December). */
+/** The last door number: the calendar runs 1 to 24 December, office days only. */
 export const DOORS = 24;
 
 /** The canal skyline along the bottom of the calendar. */
@@ -16,7 +16,10 @@ export interface StreetHouse {
   /** A touch of variety in height, so the street doesn't look stamped out. */
   lift: number;
   state: 'open' | 'waiting' | 'shut';
+  /** The day it opens, as the calendar writes it ("Tue 1 Dec"). */
   opensOn: string;
+  /** The day it opens is today (a waiting door from an earlier day is not). */
+  isToday: boolean;
   /** The prize title (open doors only, or the admin's title for it). */
   title: string;
   /** Who opened it. */
@@ -32,6 +35,8 @@ export interface Street {
   surprise: string;
   year: number;
   openCount: number;
+  /** How many doors the calendar has: one per office day. */
+  total: number;
   status: string;
   houses: StreetHouse[];
 }

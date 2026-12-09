@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { withGame, getPlayerToken } from '../../lib/game.js';
+import { withGame, getPlayerToken, resetRound } from '../../lib/game.js';
 
 export const POST: APIRoute = async ({ request }) => {
   const body = await request.json();
@@ -21,21 +21,7 @@ export const POST: APIRoute = async ({ request }) => {
       return { result: { error: 'Already in lobby', code: 400 }, noWrite: true };
     }
 
-    game.state = 'lobby';
-    game.straws = null;
-    game.winner_token = null;
-    game.winner_tokens = [];
-    game.prize_snack = null;
-    game.door = null;
-    game.trick_pick = null;
-    game.advent = null;
-    game.prize_given_id = null;
-    game.prize_given_name = null;
-
-    for (const t of Object.keys(game.players)) {
-      game.players[t].straw_index = null;
-      game.players[t].unwrap = 0;
-    }
+    resetRound(game);
 
     return { game, result: { ok: true } };
   });

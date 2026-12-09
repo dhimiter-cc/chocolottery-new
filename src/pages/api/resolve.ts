@@ -30,7 +30,7 @@ export const POST: APIRoute = async ({ request }) => {
     });
   }
 
-  let winRecord = null as LeaderboardWin[] | null;
+  let winRecord: LeaderboardWin | null = null;
 
   const outcome = await withGame<ResolveResult>(code, (game) => {
     if (game.state !== 'picking' && game.state !== 'unwrapping') {
@@ -50,7 +50,7 @@ export const POST: APIRoute = async ({ request }) => {
   });
 
   if (winRecord) {
-    await appendLeaderboard(...winRecord);
+    await appendLeaderboard(winRecord);
   }
 
   if (outcome === null) {

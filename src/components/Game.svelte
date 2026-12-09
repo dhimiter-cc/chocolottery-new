@@ -173,14 +173,24 @@
 
   // Is the host in the draw? Off by default: the host runs the screen.
   async function handleHostPlays(next: boolean) {
-    await postRoundSetting({ host_plays: next });
-  }
-
-  // Two golden straws/bars this round, so two people win.
-  async function postRoundSetting(change: Record<string, boolean>) {
-    const { ok, data } = await post('/api/style', { code, ...change });
+    const { ok, data } = await post('/api/style', { code, host_plays: next });
     if (!ok) showToast(data?.error ?? 'Could not switch');
     conn.refresh();
+  }
+
+  // After a round: the same people play again, no lobby in between. The server
+  // clears the old round and starts picking; every screen follows on its next poll.
+  let anotherRoundBusy = $state(false);
+  async function handleAnotherRound() {
+    if (anotherRoundBusy) return;
+    anotherRoundBusy = true;
+    actionError = '';
+    try {
+      const { ok, data } = await post('/api/another-round', { code });
+      if (!ok) actionError = data?.error ?? 'Could not start another round';
+      conn.refresh();
+    } catch { actionError = 'Could not start another round'; }
+    finally { anotherRoundBusy = false; }
   }
 
   async function handleRestart() {
@@ -288,7 +298,8 @@
 
   $effect(() => {
     const current = phase;
-    if (prevPhase === 'lobby' && current === 'picking') {
+    // Picking follows the lobby, or (another round) the end of the last round.
+    if ((prevPhase === 'lobby' || prevPhase === 'reveal' || prevPhase === 'done') && current === 'picking') {
       countdownRef?.run();
     }
     prevPhase = current;
@@ -341,12 +352,11 @@
       const wrapped = gameState.players.filter(p => p.unwrap < UNWRAP_STEPS).length;
       phaseDetailText = `${wrapped} bar${wrapped === 1 ? '' : 's'} still wrapped.`;
     } else if (phase === 'reveal' || phase === 'done') {
-      const names = winnerName;
-      const two = gameState.winner_tokens.length > 1;
+      const winner = gameState.players.find(p => p.token === gameState!.winner_token);
       phaseDetailText = drumroll
         ? '🥁 Everyone is open…'
-        : names
-          ? (bars ? `🎟️ ${names} found ${two ? 'the golden tickets' : 'the golden ticket'}.` : `🍫 ${names} ${two ? 'win' : 'wins'}.`)
+        : winner
+          ? (bars ? `🎟️ ${winner.name} found the golden ticket.` : `🍫 ${winner.name} wins.`)
           : 'Round over.';
     }
   });
@@ -380,7 +390,7 @@
   let ticketOpen = $state(false);
 
   let winnerName = $derived(
-    gameState?.winner_tokens.flatMap(t => gameState?.players.find(p => p.token === t)?.name ?? []).join(' & ') ?? ''
+    gameState?.players.find(p => p.token === gameState?.winner_token)?.name ?? ''
   );
 
   // On the day itself the ticket lands on the winner — but only once
@@ -391,8 +401,8 @@
   $effect(() => {
     const current = phase;
     const hasWinner = !!gameState?.winner_token;
-    // A restart re-arms it for the next round.
-    if (current === 'lobby') payoffFired = false;
+    // A restart (lobby) or another round (picking) re-arms it for the next round.
+    if (current === 'lobby' || current === 'picking') payoffFired = false;
     if (!ticketIsEventDay || payoffFired) return;
     if (current !== 'reveal' && current !== 'done') return;
     if (!hasWinner) return;
@@ -533,8 +543,20 @@
                     +30s
                   </button>
                 {/if}
+                {#if phase !== 'lobby'}
+                  <button
+                    class="btn btn-primary big"
+                    disabled={onlineCount < 2 || needsTrick || anotherRoundBusy}
+                    title={onlineCount < 2 ? 'Needs 2+ players here' : 'Same players, straight into the next draw'}
+                    onclick={handleAnotherRound}
+                  >
+                    ↻ Another round
+                  </button>
+                {/if}
                 <button
-                  class="btn btn-primary big"
+                  class="btn big"
+                  class:btn-primary={phase === 'lobby'}
+                  class:btn-ghost={phase !== 'lobby'}
                   disabled={actionBtnDisabled}
                   onclick={phase === 'lobby' ? handleStart : () => { window.location.href = '/'; }}
                 >
@@ -576,22 +598,9 @@
                   />
                   I'm playing too
                 </label>
-                <label class="host-plays">
-                  <input
-                    type="checkbox"
-                    checked={gameState.two_winners}
-                    onchange={(e) => postRoundSetting({ two_winners: e.currentTarget.checked })}
-                  />
-                  Two winners
-                </label>
-                {#if gameState.two_winners && gameState.golden_count < 2}
-                  <span class="style-note">Needs three players in the draw. With two, one wins.</span>
-                {/if}
               </div>
             {:else if bars}
-              <p class="style-row">This round: 🍫 chocolate bars. {gameState.golden_count > 1 ? 'Two have a golden ticket' : 'One has a golden ticket'} inside.</p>
-            {:else if gameState.golden_count > 1}
-              <p class="style-row">This round: two longest straws, two winners.</p>
+              <p class="style-row">This round: 🍫 chocolate bars. One has a golden ticket inside.</p>
             {/if}
           {:else if phase === 'picking'}
             <div class="cup-stage" class:bar-stage={bars} data-phase="picking" class:countdown={countdownActive}>

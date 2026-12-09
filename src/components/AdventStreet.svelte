@@ -1,10 +1,9 @@
 <script lang="ts">
   // The advent calendar as a street of canal houses (data from lib/adventStreet.ts).
   // Drawn by the /advent page (server only) and by the reveal's calendar moment
-  // (AdventMorph). With `highlight`, that door's house is the winner's (with two
-  // winners, both doors' houses): the rest of the street dims, it gets a warm
-  // backlight, its door swings open and the winner's name sits on its roof. `lit`
-  // switches those effects on, so the
+  // (AdventMorph). With `highlight`, that door's house is the winner's: the rest of
+  // the street dims, it gets a warm backlight, its door swings open and the
+  // winner's name sits on its roof. `lit` switches those effects on, so the
   // overlay can hold them back until it has scrolled to the house. With `soon`
   // (the teaser, before the first door) the highlighted house is still shut: it
   // glows, its door stays closed and `pill` (when it opens) sits on its roof.
@@ -16,22 +15,22 @@
     lit = true,
     soon = false,
     pill,
-  }: { street: Street; highlight?: number | number[] | null; lit?: boolean; soon?: boolean; pill?: string } = $props();
+  }: { street: Street; highlight?: number | null; lit?: boolean; soon?: boolean; pill?: string } = $props();
 
-  let picks = $derived(
-    [highlight ?? []].flat().filter((d) => street.houses.some((h) => h.door === d && (soon || h.state === 'open'))),
+  let winner = $derived(
+    highlight ? street.houses.find((h) => h.door === highlight && (soon || h.state === 'open')) ?? null : null,
   );
 </script>
 
 <header class="advent-head">
   <h1>{street.title} <span>{street.year}</span></h1>
   <p class="advent-intro">{street.intro}</p>
-  <p class="advent-status" aria-live="polite"><b>{street.openCount}</b> of 24 open · {street.status}</p>
+  <p class="advent-status" aria-live="polite"><b>{street.openCount}</b> of {street.total} open · {street.status}</p>
 </header>
 
-<ol class="street" class:has-winner={picks.length > 0 && lit} aria-label={`${street.title}: 24 doors`}>
+<ol class="street" class:has-winner={!!winner && lit} aria-label={`${street.title}: ${street.total} doors`}>
   {#each street.houses as h (h.door)}
-    {@const picked = picks.includes(h.door)}
+    {@const picked = winner?.door === h.door}
     {@const isWinner = picked && !soon}
     <li
       class="house is-{h.state}"
@@ -70,7 +69,7 @@
           <b>{h.title || street.surprise}</b>
           <span>{h.name}</span>
         {:else if h.state === 'waiting'}
-          <b class="today">Today</b>
+          <b class="today">{h.isToday ? 'Today' : h.opensOn}</b>
         {:else}
           <span class="when">{h.opensOn}</span>
         {/if}

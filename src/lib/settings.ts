@@ -38,7 +38,7 @@ export interface Settings {
   defaults: { style: GameStyle; hostPlays: boolean };
   /** The team outing the golden-ticket teaser counts down to. */
   outing: { eventDate: string; teaseFrom: string };
-  /** The advent calendar's prizes, by door number ("1" to "24"): a title and an
+  /** The advent calendar's prizes, by door number (the date, "1" to "24"; weekends have no door): a title and an
    *  optional SVG icon. Doors without one show a default gift. `teaseFrom` to
    *  `teaseTo` (both or neither) is when the game teases the calendar before its
    *  first door opens (lib/advent.ts adventTeaser). */

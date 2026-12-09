@@ -56,14 +56,6 @@ export const WINTER: EventTheme = {
     'unwrap.allOpen': 'Every bar is open. Santa is on his way…',
     'unwrap.allHaveBar': 'Everyone has a bar. One of them is on the nice list.',
 
-    'reveal.beatTicketTwo': 'The golden tickets were in…',
-    'reveal.headlineTwo': '🎁 Santa left golden tickets in',
-    'reveal.hostMsgTwo': 'Two on the nice list. Time to play Santa twice.',
-    'reveal.guestMsgTwo': 'Santa picked two and still missed you. There is always next round.',
-    'reveal.strawHeadlineTwo': '🎁 The longest straws belong to',
-    'reveal.strawGuestMsgTwo': "Two on the nice list today. You're on it anyway.",
-    'unwrap.allHaveBarTwo': 'Everyone has a bar. Two of them are on the nice list.',
-
     'snacks.title': 'Treat votes',
     'snacks.cupboardBtn': '🎁 Stocking',
     'snacks.itemIcon': '❄️',
@@ -106,25 +98,16 @@ export const WINTER: EventTheme = {
     },
     flyer: { src: sleighUrl, label: "Santa's sleigh" },
     line: 'Ho ho ho! {name} was nice this year.',
-    lineTwo: 'Ho ho ho! {name} were both nice this year.',
     lineForWinner: 'Ho ho ho! You were on the nice list.',
   },
 
-  // The advent calendar (lib/advent.ts): every win opens the next door. Fridays
-  // and Mondays have two (the weekend's), which a two-winner round opens at once.
+  // The advent calendar (lib/advent.ts): every win opens the next door.
   advent: {
     title: 'Advent calendar',
-    intro: "One door for every day from 1 to 24 December, and every win opens the next one. Saturday's door opens on Friday and Sunday's on Monday, so those days have two doors. A round with two winners opens both.",
+    intro: "One door for every office day from 1 to 24 December. Every win opens the next door, and a day nobody played rolls over to the next win.",
     lobbyNext: '🎄 This round opens advent door {door}',
-    doorOfDay: "{day}'s door {door}",
-    lobbyTwoDoors: '🎄 Two doors today: {first} and {second}',
-    lobbyManyDoors: '🎄 {n} doors waiting, oldest first: {first} and {second}',
-    lobbyTwoOn: 'Two winners this round, one door each.',
-    lobbyTwoOff: 'This round opens door {door}, the next one door {next}.',
-    lobbyTwoHint: 'Tick Two winners to open both in one round.',
-    lobbyOneForTwo: 'One door today, so it goes to the winner with the lower number.',
+    lobbyWaiting: '{n} doors waiting today',
     revealLead: '🎄 Advent door {door}',
-    revealLeadBy: '🎄 Door {door} · {name}',
     surprise: 'A surprise from the calendar',
     teaserLobby: '🎄 The advent calendar opens on {date} · one door per win',
     teaserLead: '🎄 Advent calendar',

@@ -115,16 +115,8 @@ back to the default, so nothing is left half-themed.
   never touches who wins.
 - **Advent calendar** (`advent` words on a theme, today Winter; `lib/advent.ts`). While the
   *live* theme (`baseThemeId`, never a visitor's preview) has it, each win opens one door:
-  the oldest door that has opened and is still shut (door N is N December; a Saturday's door
-  opens the Friday before, a Sunday's the Monday after, so those days have two doors; a
-  missed day rolls over). **Two winners** (host's lobby checkbox, `game.two_winners`, needs
-  3+ in the draw) is how a Friday or Monday opens both in one round: `generateStraws` deals
-  two `100`s, `winner_tokens` lists the winners lowest number first, each claims a door in
-  that order and gets its own leaderboard record (so fairness counts 2/n). The lobby names
-  the doors by weekday ("Friday's door 4 and Saturday's door 5", `advent_next.doors`) and
-  nudges the host; the reveal shows a card per door and the street lights both houses.
-  Every copy line that assumes one winner has a `…Two` variant in `themes/types.ts`.
-  `finalizePicking` claims it (`claimDoor`, taken in memory at once)
+  the oldest door that has opened and is still shut (door N is N December, office days only:
+  Monday to Friday, weekends have no door, so the numbers skip them; a missed day rolls over). `finalizePicking` claims it (`claimDoor`, taken in memory at once)
   and records it on the win (`LeaderboardWin.advent`), so the durable leaderboard is where
   open doors live; `noteWins` indexes them as the leaderboard loads. `sanitiseState` sends
   `advent` (the opened door, after the reveal) and `advent_next` (before it, for the lobby
@@ -195,11 +187,12 @@ lobby ──(host starts, ≥2 online)──▶ picking ──(all picked)──
   │                          (bar mode)└──▶ unwrapping ─────────┘          │
   │                                     (every bar opened / host opens all)│
   └──────────────────────────(host restarts)──────────────────────────────┘
+  (host's "Another round" goes straight from reveal/done back to picking)
 ```
 
 - **lobby** — players join via code, suggest + vote on the prize snack (and, on trick-or-treat themes, on tricks), host edits the cupboard. The votes sit **inside the lobby canvas, at its bottom** as two slim lines (`LobbyPhase` renders `VoteLine.svelte` twice: a strip of tap-to-vote pills that scrolls sideways, and a "+" that turns it into an input; on phones each line is label and buttons over a full-width strip, with 44px targets, the header is one row of three icon buttons, the join QR sits in the flow, and the page leaves room under the last controls for the floating chat button — see the "Phones: lobby" block at the end of `global.css`); the side snack column is dropped in the lobby (`.votes-in-stage`) and comes back in later phases. On a trick-or-treat theme the host can't start (and the lobby timer won't auto-start) until the room has written at least one trick (`MIN_TRICKS`, enforced in `api/start.ts` and `api/autostart.ts`, which resolve the theme from the request).
 - **picking** — straws are generated server-side (`generateStraws`); each player clicks one. A 3‑2‑1‑GO countdown runs client-side; picking is blocked while it's active. When the second-to-last player picks, the last player is **auto-assigned** the only remaining straw (`api/pick.ts`).
-- **reveal / done** — winner (the `100` straw holder) is computed, prize snack chosen, a leaderboard record is written. Host can mark which cupboard item was handed over ("give"), or restart.
+- **reveal / done** — winner (the `100` straw holder) is computed, prize snack chosen, a leaderboard record is written. Host can mark which cupboard item was handed over ("give"), restart (back to the lobby), or start **another round**: `api/another-round.ts` clears the old round (`resetRound`, shared with restart) and calls `beginPicking` at once, so the same players go straight into the next draw and every screen runs the 3‑2‑1 countdown (`Game.svelte` starts it on lobby, reveal or done → picking). It needs 2+ online players, checked before anything is cleared.
 
 ## Identity & data model
 
@@ -268,6 +261,7 @@ src/
 │       ├── start.ts           # POST → lobby→picking, generate straws (host, ≥2 online)
 │       ├── pick.ts            # POST → assign straw; auto-pick last player; resolve→reveal
 │       ├── restart.ts         # POST → reveal/done→lobby (host)
+│       ├── another-round.ts   # POST → reveal/done→picking, same players (host)
 │       ├── suggest.ts         # POST → add prize-snack suggestion (auto-votes own)
 │       ├── vote.ts            # POST → toggle vote on a suggestion
 │       ├── chat.ts            # POST → add chat message (rate-limited, keeps last 100)

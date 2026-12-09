@@ -170,10 +170,10 @@
   let adventStatus = $derived.by(() => {
     if (!view) return '';
     const a = view.advent;
-    if (!a.live) return `Not live: the calendar runs while ${adventEvent?.label ?? 'its theme'} is on (1 to 24 December ${a.year}).`;
-    if (a.today < a.schedule[0].opensOn) return `Live, but the first door opens on ${dayLabel(a.schedule[0].opensOn)}.`;
-    if (a.waiting.length) return `Live. ${a.opened.length} of 24 open; the next win opens door ${a.waiting[0]}${a.waiting.length > 1 ? ` (${a.waiting.length} waiting today: a round with two winners opens doors ${a.waiting[0]} and ${a.waiting[1]})` : ''}.`;
-    return `Live. ${a.opened.length} of 24 open; no door is waiting today.`;
+    if (!a.live) return `Not live: the calendar runs while ${adventEvent?.label ?? 'its theme'} is on (office days, 1 to 24 December ${a.year}).`;
+    if (a.today < a.schedule[0].date) return `Live, but the first door opens on ${dayLabel(a.schedule[0].date)}.`;
+    if (a.waiting.length) return `Live. ${a.opened.length} of ${a.schedule.length} open; the next win opens door ${a.waiting[0]}${a.waiting.length > 1 ? ` (${a.waiting.length} waiting today)` : ''}.`;
+    return `Live. ${a.opened.length} of ${a.schedule.length} open; no door is waiting today.`;
   });
 </script>
 
@@ -363,9 +363,7 @@
             {#if p}
               <div class="door-row" class:opened={!!openedBy[d]}>
                 <span class="door-no">{day.door}</span>
-                <span class="door-day" title={day.opensOn !== day.date ? `Its own day is ${dayLabel(day.date)}` : ''}>
-                  {dayLabel(day.opensOn)}{day.opensOn !== day.date ? ' *' : ''}
-                </span>
+                <span class="door-day">{dayLabel(day.date)}</span>
                 <span class="door-icon">
                   {#if p.svg}<img src={iconSrc(p.svg)} alt="" width="34" height="34" />{:else}<span aria-hidden="true">🎁</span>{/if}
                 </span>
@@ -380,7 +378,7 @@
             {/if}
           {/each}
         </div>
-        <p class="hint">* Weekend doors: Saturday's opens on the Friday before, Sunday's on the Monday after.</p>
+        <p class="hint">One door per office day, Monday to Friday. Weekends have no door.</p>
       </section>
     {/if}
 
