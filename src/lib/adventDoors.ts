@@ -18,6 +18,8 @@ export interface StreetHouse {
   state: 'open' | 'waiting' | 'shut';
   /** The day it opens, as the calendar writes it ("Tue 1 Dec"). */
   opensOn: string;
+  /** The day it opens is today (a waiting door from an earlier day is not). */
+  isToday: boolean;
   /** The prize title (open doors only, or the admin's title for it). */
   title: string;
   /** Who opened it. */

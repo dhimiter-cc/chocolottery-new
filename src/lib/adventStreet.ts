@@ -64,6 +64,7 @@ export function adventStreet(): Street | null {
       lift: Math.round(r() * 14),
       state: won ? 'open' : waiting.has(door) ? 'waiting' : 'shut',
       opensOn: dayLabel(day.date),
+      isToday: day.date === view.today,
       title: (won?.title || prize?.title || '').trim(),
       name: won?.name ?? '',
       icon: !!(won && prize?.svg),

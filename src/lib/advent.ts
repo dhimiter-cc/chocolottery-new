@@ -80,12 +80,32 @@ const opened = new Map<string, OpenedDoor>();
 const key = (year: number, door: number) => `${year}:${door}`;
 let seeded = false;
 
-/** Index the doors these wins opened. Called with the leaderboard as it loads. */
+/** Index the doors these wins opened. Called with the leaderboard as it loads.
+ *
+ *  Before the calendar was office days only, a win could open a Saturday's or
+ *  Sunday's door. Those doors no longer exist, so such a win is re-homed to the
+ *  oldest office-day door that was open on its day and still shut (what it would
+ *  have opened under today's rule). It is the same win each time it is seen, so
+ *  it is only re-homed once. */
 export function noteWins(wins: LeaderboardWin[]): void {
-  for (const w of wins) {
+  for (const w of [...wins].sort((a, b) => a.timestamp - b.timestamp)) {
     if (!w.advent) continue;
-    opened.set(key(w.advent.year, w.advent.door), {
-      door: w.advent.door, name: w.name, game_code: w.game_code, timestamp: w.timestamp, title: w.advent.title ?? '',
+    const { year } = w.advent;
+    let door = w.advent.door;
+    const days = schedule(year);
+    if (!days.some((d) => d.door === door)) {
+      const already = [...opened.entries()].some(
+        ([k, o]) => k.startsWith(`${year}:`) && o.game_code === w.game_code && o.timestamp === w.timestamp && o.name === w.name,
+      );
+      if (already) continue;
+      const day = new Date(w.timestamp * 1000).toLocaleDateString('en-CA', { timeZone: 'Europe/Amsterdam' });
+      const free = days.find((d) => d.date <= day && !opened.has(key(year, d.door)));
+      if (!free) continue;
+      door = free.door;
+    }
+    opened.set(key(year, door), {
+      door, name: w.name, game_code: w.game_code, timestamp: w.timestamp,
+      title: door === w.advent.door ? (w.advent.title ?? '') : '',
     });
   }
 }

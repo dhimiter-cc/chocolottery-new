@@ -69,7 +69,7 @@
           <b>{h.title || street.surprise}</b>
           <span>{h.name}</span>
         {:else if h.state === 'waiting'}
-          <b class="today">Today</b>
+          <b class="today">{h.isToday ? 'Today' : h.opensOn}</b>
         {:else}
           <span class="when">{h.opensOn}</span>
         {/if}
