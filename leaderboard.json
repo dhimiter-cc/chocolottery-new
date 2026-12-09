@@ -4701,6 +4701,111 @@
         "door": 5,
         "title": ""
       }
+    },
+    {
+      "name": "Kadir",
+      "game_code": "COCO-3206",
+      "timestamp": 1796818360,
+      "month": "2026-12",
+      "participants": 9,
+      "player_names": [
+        "Po",
+        "Ali (FE)",
+        "Sofia",
+        "Kayla",
+        "Joey",
+        "Burak",
+        "Kadir",
+        "Nadim",
+        "Thea"
+      ],
+      "prize_snack": null,
+      "draw": {
+        "commit": "9845ea94313d92a0198f1f94702bb740f02172244e05900d2420e6ce5ef6a698",
+        "salt": "66cb71dcdca561bfce7f6f955611febb",
+        "straws": [
+          59,
+          59,
+          66,
+          61,
+          17,
+          100,
+          50,
+          42,
+          50
+        ],
+        "drawn_at": 1796818343040
+      },
+      "audit": [
+        {
+          "name": "Ali (FE)",
+          "bar": 1,
+          "value": 59,
+          "picked_at": 1796818347762,
+          "opened_at": 1796818356260
+        },
+        {
+          "name": "Kayla",
+          "bar": 2,
+          "value": 66,
+          "picked_at": 1796818350053,
+          "opened_at": 1796818357213
+        },
+        {
+          "name": "Po",
+          "bar": 4,
+          "value": 17,
+          "picked_at": 1796818347090,
+          "opened_at": 1796818357303
+        },
+        {
+          "name": "Thea",
+          "bar": 7,
+          "value": 42,
+          "picked_at": 1796818351662,
+          "opened_at": 1796818357792
+        },
+        {
+          "name": "Burak",
+          "bar": 3,
+          "value": 61,
+          "picked_at": 1796818353741,
+          "opened_at": 1796818358045
+        },
+        {
+          "name": "Sofia",
+          "bar": 8,
+          "value": 50,
+          "picked_at": 1796818353740,
+          "opened_at": 1796818358405
+        },
+        {
+          "name": "Nadim",
+          "bar": 0,
+          "value": 59,
+          "picked_at": 1796818347924,
+          "opened_at": 1796818358943
+        },
+        {
+          "name": "Kadir",
+          "bar": 5,
+          "value": 100,
+          "picked_at": 1796818347566,
+          "opened_at": 1796818359203
+        },
+        {
+          "name": "Joey",
+          "bar": 6,
+          "value": 50,
+          "picked_at": 1796818348246,
+          "opened_at": 1796818360156
+        }
+      ],
+      "advent": {
+        "year": 2026,
+        "door": 8,
+        "title": ""
+      }
     }
   ]
 }
