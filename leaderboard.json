@@ -4806,6 +4806,147 @@
         "door": 8,
         "title": ""
       }
+    },
+    {
+      "name": "Hamza",
+      "game_code": "WRAP-2745",
+      "timestamp": 1797001583,
+      "month": "2026-12",
+      "participants": 13,
+      "player_names": [
+        "Po",
+        "Theresa",
+        "Kadir",
+        "Ali (FE)",
+        "Burak",
+        "Thea",
+        "Omar El",
+        "Ali OG",
+        "Astha",
+        "Nadim",
+        "laufey",
+        "reni",
+        "Hamza"
+      ],
+      "prize_snack": null,
+      "draw": {
+        "commit": "d19ab0c6d12bd0c70f8828b579303c54897e91a6143fd33826c37148d99f5d8d",
+        "salt": "9af2804ec2e023b3d124521d50d92c3f",
+        "straws": [
+          30,
+          22,
+          42,
+          30,
+          54,
+          38,
+          69,
+          37,
+          22,
+          67,
+          39,
+          100,
+          53
+        ],
+        "drawn_at": 1797001562024
+      },
+      "audit": [
+        {
+          "name": "Kadir",
+          "bar": 5,
+          "value": 38,
+          "picked_at": 1797001566994,
+          "opened_at": 1797001575759
+        },
+        {
+          "name": "Nadim",
+          "bar": 1,
+          "value": 22,
+          "picked_at": 1797001567645,
+          "opened_at": 1797001575926
+        },
+        {
+          "name": "Ali OG",
+          "bar": 7,
+          "value": 37,
+          "picked_at": 1797001566464,
+          "opened_at": 1797001576402
+        },
+        {
+          "name": "Theresa",
+          "bar": 8,
+          "value": 22,
+          "picked_at": 1797001568334,
+          "opened_at": 1797001576922
+        },
+        {
+          "name": "Hamza",
+          "bar": 11,
+          "value": 100,
+          "picked_at": 1797001571616,
+          "opened_at": 1797001576982
+        },
+        {
+          "name": "Thea",
+          "bar": 6,
+          "value": 69,
+          "picked_at": 1797001573216,
+          "opened_at": 1797001577171
+        },
+        {
+          "name": "Po",
+          "bar": 0,
+          "value": 30,
+          "picked_at": 1797001566237,
+          "opened_at": 1797001577455
+        },
+        {
+          "name": "Astha",
+          "bar": 3,
+          "value": 30,
+          "picked_at": 1797001567955,
+          "opened_at": 1797001578051
+        },
+        {
+          "name": "Burak",
+          "bar": 9,
+          "value": 67,
+          "picked_at": 1797001566577,
+          "opened_at": 1797001578904
+        },
+        {
+          "name": "Omar El",
+          "bar": 10,
+          "value": 39,
+          "picked_at": 1797001573055,
+          "opened_at": 1797001579154
+        },
+        {
+          "name": "Ali (FE)",
+          "bar": 4,
+          "value": 54,
+          "picked_at": 1797001566336,
+          "opened_at": 1797001579452
+        },
+        {
+          "name": "reni",
+          "bar": 12,
+          "value": 53,
+          "picked_at": 1797001573216,
+          "opened_at": 1797001581561
+        },
+        {
+          "name": "laufey",
+          "bar": 2,
+          "value": 42,
+          "picked_at": 1797001569586,
+          "opened_at": 1797001583987
+        }
+      ],
+      "advent": {
+        "year": 2026,
+        "door": 9,
+        "title": ""
+      }
     }
   ]
 }
